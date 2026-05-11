@@ -1,0 +1,4 @@
+k8s-platform-scorecard
+*.exe
+*.test
+*.out
