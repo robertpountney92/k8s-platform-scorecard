@@ -24,12 +24,14 @@ k8s-platform-scorecard audit [flags]
 | `--all-namespaces`, `-A` | `false` | Audit all namespaces |
 | `--context` | current context | Kubernetes context to use |
 | `--kubeconfig` | `~/.kube/config` | Path to kubeconfig file |
+| `--fail-below` | `0` | Exit with an error when the overall score is below this threshold (0–100) |
 
 ### Example
 
 ```
 k8s-platform-scorecard audit --namespace production
 ```
+
 
 ```
 Cluster Audit: my-cluster | Namespace: production
@@ -48,6 +50,16 @@ Cluster Audit: my-cluster | Namespace: production
 ```
 
 Scores are color-coded: green (≥80), yellow (50–79), red (<50).
+
+Use `--fail-below` to enforce a minimum score in CI:
+
+```bash
+k8s-platform-scorecard audit --all-namespaces --fail-below 80
+```
+
+After the checks run, the audit report is printed before the threshold is evaluated. If the overall score is below the threshold,
+the command exits with a non-zero status. A score equal to the threshold passes;
+the default of 0 disables score-based failure.
 
 ## Checks
 

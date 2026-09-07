@@ -38,7 +38,7 @@ func colorize(score int, text string) string {
 	return color + text + colorReset
 }
 
-func PrintTable(clusterName, namespace string, results []checks.Result) {
+func PrintTable(clusterName, namespace string, results []checks.Result) int {
 	fmt.Printf("Cluster Audit: %s | Namespace: %s\n", clusterName, namespace)
 
 	table := tablewriter.NewWriter(os.Stdout)
@@ -51,21 +51,25 @@ func PrintTable(clusterName, namespace string, results []checks.Result) {
 	})
 	table.SetHeaderAlignment(tablewriter.ALIGN_LEFT)
 
-	var weightedSum float64
-	for i, r := range results {
-		w := 0.0
-		if i < len(weights) {
-			w = weights[i]
-		}
-		weightedSum += float64(r.Score) * w
-
+	overall := overallScore(results)
+	for _, r := range results {
 		scoreStr := colorize(r.Score, fmt.Sprintf("%3d%%", r.Score))
 		table.Append([]string{r.Name, scoreStr, r.Details})
 	}
 
-	overall := int(weightedSum)
 	overallStr := colorize(overall, fmt.Sprintf("%3d%%", overall))
 	table.SetFooter([]string{"OVERALL SCORE", overallStr, ""})
 
 	table.Render()
+	return overall
+}
+
+func overallScore(results []checks.Result) int {
+	var weightedSum float64
+	for i, result := range results {
+		if i < len(weights) {
+			weightedSum += float64(result.Score) * weights[i]
+		}
+	}
+	return int(weightedSum)
 }
